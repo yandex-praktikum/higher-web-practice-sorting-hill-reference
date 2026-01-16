@@ -18,13 +18,21 @@ public class SortingOperatorImpl implements SortingHandler {
 
     @Override
     public String handleWagon(String wagonInfo) {
-        String trainNumber = model.handleWagon(wagonInfo);
-        if (trainNumber != null) {
-            System.out.printf("Вагон %s присоединён к поезду %s%n", wagonInfo, trainNumber);
-        } else {
-            System.out.printf("Вагон %s помещён в буфер%n", wagonInfo);
+        try {
+            String trainNumber = model.handleWagon(wagonInfo);
+            if (trainNumber != null) {
+                System.out.printf("Вагон %s присоединён к поезду %s%n", wagonInfo, trainNumber);
+            } else {
+                System.out.printf("Вагон %s помещён в буфер%n", wagonInfo);
+            }
+            return trainNumber;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при обработке вагона: " + e.getMessage());
+            return null;
+        } catch (RuntimeException e) {
+            System.out.println("Ошибка при обработке вагона: " + e.getMessage());
+            return null;
         }
-        return trainNumber;
     }
 
     @Override
@@ -33,6 +41,9 @@ public class SortingOperatorImpl implements SortingHandler {
             String trainNumber = model.handleLocomotive(locomotive);
             System.out.printf("Локомотив %s установлен на поезд %s%n", locomotive, trainNumber);
             return trainNumber;
+        } catch (IllegalArgumentException e) {
+            System.out.println("Ошибка при подаче локомотива: " + e.getMessage());
+            return null;
         } catch (RuntimeException e) {
             System.out.println("Ошибка при подаче локомотива: " + e.getMessage());
             return null;

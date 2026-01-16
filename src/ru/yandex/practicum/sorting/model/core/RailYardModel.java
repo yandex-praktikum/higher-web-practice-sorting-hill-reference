@@ -1,8 +1,5 @@
 package ru.yandex.practicum.sorting.model.core;
 
-import ru.yandex.practicum.sorting.model.types.WagonType;
-import ru.yandex.practicum.sorting.model.types.TrainType;
-
 import java.util.*;
 
 public class RailYardModel {
@@ -13,6 +10,9 @@ public class RailYardModel {
     private int maxBufferSize = 0;
 
     public RailYardModel(int numberOfPaths) {
+        if (numberOfPaths <= 0) {
+            throw new IllegalArgumentException("Количество путей должно быть положительным числом");
+        }
         this.numberOfPaths = numberOfPaths;
     }
 
@@ -49,7 +49,9 @@ public class RailYardModel {
             }
         }
 
-        if (freePath == null) throw new RuntimeException("Нет свободного пути для поезда");
+        if (freePath == null) {
+            throw new RuntimeException("Нет свободного пути для поезда");
+        }
 
         trainCounter++;
         String trainNumber = String.format("%04d", trainCounter);
@@ -59,10 +61,25 @@ public class RailYardModel {
     }
 
     public String handleWagon(String wagonInfo) {
+        if (wagonInfo == null || wagonInfo.trim().isEmpty()) {
+            throw new IllegalArgumentException("Информация о вагоне не может быть пустой");
+        }
+
         String[] parts = wagonInfo.split("/");
-        String wagonNumber = parts[0];
-        String wagonTypeCode = parts[1];
-        Wagon wagon = new Wagon(wagonNumber, WagonType.fromCode(wagonTypeCode));
+        if (parts.length != 2) {
+            throw new IllegalArgumentException(
+                    "Неверный формат информации о вагоне. Ожидается: 'номер/тип'"
+            );
+        }
+
+        String wagonNumber = parts[0].trim();
+        String wagonTypeCode = parts[1].trim();
+
+        if (wagonNumber.isEmpty()) {
+            throw new IllegalArgumentException("Номер вагона не может быть пустым");
+        }
+
+        Wagon wagon = Wagon.parse(wagonNumber, wagonTypeCode);
 
         for (Train train : assignedPaths.values()) {
             if (train != null && train.canAddWagon(wagon) && !train.isFull()) {
@@ -70,24 +87,26 @@ public class RailYardModel {
                 return train.getNumber();
             }
         }
-
         buffer.add(wagon);
-        if (buffer.size() > maxBufferSize) maxBufferSize = buffer.size();
+        if (buffer.size() > maxBufferSize) {
+            maxBufferSize = buffer.size();
+        }
         return null;
     }
 
     public String handleLocomotive(String model) {
-        Locomotive loco = new Locomotive(model);
+        if (model == null || model.trim().isEmpty()) {
+            throw new IllegalArgumentException("Информация о локомотиве не может быть пустой");
+        }
 
+        Locomotive loco = Locomotive.parse(model);
         for (Train train : assignedPaths.values()) {
             if (train != null && train.getLocomotive() == null) {
                 train.setLocomotive(loco);
-
                 attachBufferWagons(train);
                 return train.getNumber();
             }
         }
-
         throw new RuntimeException("Нет поезда для локомотива");
     }
 
@@ -104,7 +123,9 @@ public class RailYardModel {
             }
         }
 
-        if (trainToSend == null) throw new RuntimeException("Нет готового поезда для отправки");
+        if (trainToSend == null) {
+            throw new RuntimeException("Нет готового поезда для отправки");
+        }
 
         assignedPaths.remove(pathToSend);
         System.out.printf("Поезд %s отправлен с пути %d%n", trainToSend.getNumber(), pathToSend);
