@@ -8,6 +8,8 @@ import java.util.Map;
  * класс реализует отчётный обработчик событий, подсчитывает вагоны, поезда и т.д.
  */
 public class SortingReporterImpl implements SortingHandler {
+
+
     @Override
     public String handleWagon(String  wagonInfo) {
 
@@ -40,11 +42,11 @@ public class SortingReporterImpl implements SortingHandler {
 
     @Override
     public void startShift() {
-
+        System.out.println("Начало смены");
     }
 
     @Override
     public void endShift() {
-
+        System.out.println("Конец смены");
     }
 }
