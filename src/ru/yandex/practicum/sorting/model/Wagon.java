@@ -6,7 +6,7 @@ public class Wagon {
     private final WagonType type;
 
     public Wagon(String number) {
-        this.number = number;
+        this.number = number.substring(0, number.length() - 2);
         String typeCode = number.substring(number.length() - 1);
         this.type = WagonType.fromCode(typeCode);
     }

@@ -1,11 +1,12 @@
 package ru.yandex.practicum.sorting.model;
 
 public enum WagonType {
-    PASSENGER("Л"),      // пассажирский вагон
-    CARGO("Г"),          // грузовой вагон
-    DANGEROUS("О"),      // вагон с опасным грузом
-    EMPTY("П"),          // пустой вагон
-    UNKNOWN("?");        // неизвестный тип вагона
+    WAGON_PASS("Л"),
+    WAGON_GRUZ("Г"),
+    WAGON_GRUZ_OPASN("О"),
+    WAGON_EMPTY("П"),
+    UNKNOWN("?");
+
 
     private final String code;
 
