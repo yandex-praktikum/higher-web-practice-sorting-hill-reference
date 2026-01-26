@@ -44,7 +44,7 @@ public class SortingHill {
 
     private SortingHandler hiddenWatchHandler;
 
-    private SortingHill(int numberOfPaths) {
+    public SortingHill(int numberOfPaths) {
         this.numberOfPaths = numberOfPaths;
     }
 
@@ -79,7 +79,7 @@ public class SortingHill {
                 }
             } catch (HiddenException he) {
                 //ничего не делаем, это для внутреннего пользования
-                System.out.println("watch reject: " + he.getMessage()); //TODO закомментировать
+         //       System.out.println("watch reject: " + he.getMessage()); //TODO закомментировать
             } catch (RuntimeException e) {
                 System.err.printf("Произошла ошибка обработки: %s\n", e.getMessage());
             }
