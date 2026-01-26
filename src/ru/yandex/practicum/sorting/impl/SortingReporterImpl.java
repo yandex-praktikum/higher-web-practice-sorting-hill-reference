@@ -22,20 +22,23 @@ public class SortingReporterImpl implements SortingHandler {
 
     @Override
     public String handleWagon(String wagonInfo) {
-        String type = wagonInfo.substring(wagonInfo.length() - 1);
-        wagonsByType.merge(type, 1, Integer::sum);
+        if ((wagonInfo != null) && (!wagonInfo.isEmpty())) {
+            String type = wagonInfo.substring(wagonInfo.length() - 1);
+            wagonsByType.merge(type, 1, Integer::sum);
 
-        curBufferSize++;
-        maxBufferSize = Math.max(maxBufferSize, curBufferSize);
-
+            curBufferSize++;
+            maxBufferSize = Math.max(maxBufferSize, curBufferSize);
+        }
         return null;
     }
 
 
     @Override
     public String handleLocomotive(String locomotive) {
-        if (curBufferSize > 0) {
-            curBufferSize--;
+        if ((locomotive != null) && (!locomotive.isEmpty())) {
+            if (curBufferSize > 0) {
+                curBufferSize--;
+            }
         }
         return null;
     }
@@ -71,6 +74,6 @@ public class SortingReporterImpl implements SortingHandler {
         System.out.println("Вагоны по типам:");
         wagonsByType.forEach((k, v) -> System.out.println(k + ": " + v));
         System.out.println("Отправлено поездов: " + trainsSent);
-        System.out.println("Максимальное щаполнение буфера: " + maxBufferSize);
+        System.out.println("Максимальное заполнение буфера: " + maxBufferSize);
     }
 }

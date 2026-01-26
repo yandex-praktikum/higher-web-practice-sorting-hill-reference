@@ -14,67 +14,61 @@ public class SortingOperatorImpl implements SortingHandler {
     private final Queue<String> wagonBuffer = new LinkedList<>();
     private int trainCounter = 0;
 
-    private static class Train {
-        String number;
-        String type;
-        String locomotive;
-        int maxWagons;
-        List<String> wagons = new ArrayList<>();
-    }
-
     @Override
     public void init(SortingHill sortingHill) {
         this.sortingHill = sortingHill;
     }
 
-    private String getWagonType(String wagonInfo) {
-        return wagonInfo.substring(wagonInfo.length() - 1);
-    }
 
-    private boolean canAttach(Train train, String wagonType) {
-        if (wagonType.equals("П")) {
+
+    private boolean canAttach(Train train, WagonType wagonType) {
+        if (wagonType == WagonType.П) {
             return true;
         }
 
-        if (train.type == null) {
+        if (train.wagonType == null) {
             return true;
         }
 
-        if (train.type.equals("Л")) {
-            return wagonType.equals("Л");
+        if (train.wagonType == WagonType.Л) {
+            return wagonType == WagonType.Л;
         }
 
-        return train.type.equals(wagonType);
+        return train.wagonType == wagonType;
     }
 
     @Override
     public String handleWagon(String wagonInfo) {
-        String wagonType = wagonInfo.substring(wagonInfo.length() - 1);
-
-        for (Train train : paths.values()) {
-            if (train.number == null) continue;
-            if (train.locomotive == null) continue;
-            if (train.wagons.size() >= train.maxWagons) continue;
-            if (!canAttach(train, wagonType)) continue;
-            if (train.type == null && !wagonType.equals("П")) {
-                train.type = wagonType;
+        if ((wagonInfo != null) && (!wagonInfo.isEmpty())) {
+            String wagonTypeString = wagonInfo.substring(wagonInfo.length() - 1);
+            WagonType wagonType = WagonType.valueOf(wagonTypeString);
+            for (Train train : paths.values()) {
+                if (train.number == null) continue;
+                if (train.locomotive == null) continue;
+                if (train.wagons.size() >= train.maxWagons) continue;
+                if (!canAttach(train, wagonType)) continue;
+                if (train.wagonType == null && wagonType != WagonType.П) {
+                    train.wagonType = wagonType;
+                }
+                train.wagons.add(wagonInfo);
+                return train.number;
             }
-            train.wagons.add(wagonInfo);
-            return train.number;
-        }
 
-        wagonBuffer.add(wagonInfo);
+            wagonBuffer.add(wagonInfo);
+        }
         return null;
     }
 
 
     @Override
     public String handleLocomotive(String locomotive) {
-        for (Train train : paths.values()) {
-            if (train.number != null && train.locomotive == null) {
-                train.locomotive = locomotive;
-                train.maxWagons = Integer.parseInt(locomotive.split("-")[1]);
-                return train.number;
+        if ((locomotive != null) && (!locomotive.isEmpty())) {
+            for (Train train : paths.values()) {
+                if (train.number != null && train.locomotive == null) {
+                    train.locomotive = locomotive;
+                    train.maxWagons = Integer.parseInt(locomotive.split("-")[1]);
+                    return train.number;
+                }
             }
         }
         return null;
