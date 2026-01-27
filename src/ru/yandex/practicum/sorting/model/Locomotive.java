@@ -10,8 +10,22 @@ public class Locomotive {
     }
 
     private int parseMaxWagons(String model) {
+
+        if (model == null || model.isBlank()) {
+            return 0;
+        }
+
         String[] parts = model.split("-");
-        return Integer.parseInt(parts[1]);
+
+        if (parts.length < 2) {
+            return 0;
+        }
+
+        try {
+            return Integer.parseInt(parts[1]);
+        } catch (NumberFormatException e) {
+            return 0;
+        }
     }
 
     public int getMaxWagons() {
