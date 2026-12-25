@@ -98,14 +98,20 @@ public class SortingHill {
                 break;
             case SHIFT_ENDED_EVENT:
                 int lastTrainsCount = 0;
-                for (Integer path : assignedPaths.keySet()) {
-                    String train = assignedPaths.get(path);
+                // Автор исправления: D.Belousov (Ckomopox80).
+                // Удаляем пути через итератор, чтобы не менять HashMap во время обхода.
+                Iterator<Map.Entry<Integer, String>> pathIterator = assignedPaths.entrySet().iterator();
+                while (pathIterator.hasNext()) {
+                    Map.Entry<Integer, String> entry = pathIterator.next();
+                    String train = entry.getValue();
                     List<String> trainContent = trainsFormed.get(train);
-                    if (trainContent.size() > 1) {
+                    if (trainContent != null && trainContent.size() > 1) {
                         lastTrainsCount++;
                     } else {
-                        trainsFormed.remove(train);
-                        assignedPaths.remove(path);
+                        if (train != null) {
+                            trainsFormed.remove(train);
+                        }
+                        pathIterator.remove();
                     }
                 }
                 while (lastTrainsCount > 0) {
